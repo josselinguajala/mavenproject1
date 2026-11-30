@@ -37,7 +37,6 @@ import java.util.List;
 
         } catch (Exception e) {
             System.err.println("Error durante la ejecución: " + e.getMessage());
-            e.printStackTrace();
         } finally {
             // 4. Cerramos la conexión
             dao.cerrar();

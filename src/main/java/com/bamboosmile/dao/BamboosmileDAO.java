@@ -1,7 +1,7 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+ com.productos_mavenproject1_jar_1.0-SNAPSHOTPU*/
 package com.bamboosmile.dao;
 
 import com.productos.entities.*;
@@ -73,8 +73,13 @@ public class BamboosmileDAO {
         if (emf != null) emf.close();
     }
 
-    List<Producto> buscarProductosPorNombre(String string) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public List<Producto> buscarProductosPorNombre(String string) {
+        String jpql = "SELECT p FROM Producto p WHERE LOWER(p.nombre) LIKE LOWER(:texto)";
+        
+        TypedQuery<Producto> query = em.createQuery(jpql, Producto.class);
+        query.setParameter("texto", "%" + string + "%");
+        
+        return query.getResultList();
     }
 }
 /**

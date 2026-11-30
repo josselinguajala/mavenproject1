@@ -1,9 +1,10 @@
 com\bamboosmile\dao\BamboosmileDAO.class
+com\productos\entities\DetalleFactura.class
 com\productos\entities\ArrayList.class
 com\productos\entities\Factura.class
 com\bamboosmile\dao\Main.class
-com\productos\entities\DetalleFacturaa.class
+com\productos\entities\Categoria.class
 com\productos\entities\Usuario.class
 com\productos\entities\Producto.class
+com\productos\entities\Cliente.class
 com\productos\entities\GetNombre.class
-com\productos\entities\Client.class

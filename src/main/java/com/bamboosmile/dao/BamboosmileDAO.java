@@ -2,18 +2,92 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+package com.bamboosmile.dao;
 
+import com.productos.entities.*;
+import jakarta.persistence.*;
+import java.util.List;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
+public class BamboosmileDAO {
+    private final EntityManagerFactory emf;
+    private final EntityManager em;
+
+    public BamboosmileDAO() {
+        emf = Persistence.createEntityManagerFactory("BamboosmilePU");
+        em = emf.createEntityManager();
+    }
+
+    public void inicializarProductos() {
+        em.getTransaction().begin();
+        Long count = em.createQuery("SELECT COUNT(p) FROM Producto p", Long.class).getSingleResult();
+        if (count == 0) {
+            Categoria catCepillos = new Categoria("Cepillos");
+            Categoria catPastas = new Categoria("Pastas");
+            em.persist(catCepillos);
+            em.persist(catPastas);
+
+            Producto p1 = new Producto("Refill de pasta 125 ml", 6.25, 100);
+            p1.getCategorias().add(catPastas);
+            Producto p2 = new Producto("Cepillo de bambu 10 000 cerdas", 6.25, 100);
+            p2.getCategorias().add(catCepillos);
+            
+            em.persist(p1);
+            em.persist(p2);
+            // ... (agrega los demás productos)
+        }
+        em.getTransaction().commit();
+    }
+
+    // --- CONSULTA 1: Filtro y Ordenamiento ---
+    public List<Producto> obtenerProductosPorCategoriaOrdenados(String nombreCategoria) {
+        String jpql = "SELECT p FROM Producto p JOIN p.categorias c " +
+                      "WHERE c.nombre = :catNombre ORDER BY p.precio DESC";
+        TypedQuery<Producto> query = em.createQuery(jpql, Producto.class);
+        query.setParameter("catNombre", nombreCategoria);
+        return query.getResultList();
+    }
+
+    // --- CONSULTA 2: Paginación ---
+    public List<Factura> obtenerFacturasPaginadas(int pagina, int tamanoPagina) {
+        String jpql = "SELECT f FROM Factura f ORDER BY f.fecha DESC";
+        TypedQuery<Factura> query = em.createQuery(jpql, Factura.class);
+        query.setFirstResult((pagina - 1) * tamanoPagina);
+        query.setMaxResults(tamanoPagina);
+        return query.getResultList();
+    }
+
+    // --- CONSULTA 3: Filtros y Join ---
+    public List<Cliente> obtenerClientesVIP(Double montoMinimo) {
+        String jpql = "SELECT DISTINCT c FROM Cliente c JOIN c.facturas f " +
+                      "WHERE f.valorTotal >= :monto ORDER BY c.nombre ASC";
+        TypedQuery<Cliente> query = em.createQuery(jpql, Cliente.class);
+        query.setParameter("monto", montoMinimo);
+        return query.getResultList();
+    }
+
+    public void cerrar() {
+        if (em != null) em.close();
+        if (emf != null) emf.close();
+    }
+
+    List<Producto> buscarProductosPorNombre(String string) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+}
 /**
  *
  * @author Josselin
- */
+ 
 package com.bamboosmile.dao;
 
 import com.productos.entities.*;
 import jakarta.persistence.*;
 import java.util.List;
 
-public class BamboosmileDAO{
+public class BamboosmileDAO {
 
     private final EntityManagerFactory emf;
     private final EntityManager em;
@@ -115,7 +189,7 @@ public class BamboosmileDAO{
     }
     
         // --- CREATE: Inicializar catálogo de productos ---
-    public void inicializarProductos() {
+    public void inicializarProducto() {
         em.getTransaction().begin();
         
         // Verificamos si la tabla ya tiene datos para no duplicar
@@ -146,3 +220,4 @@ public class BamboosmileDAO{
     }
     
 }
+*/

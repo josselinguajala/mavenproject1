@@ -13,7 +13,7 @@
             <version>3.6.3</version>
             <configuration>
                 <!-- Asegúrate de que este sea el paquete y nombre exacto de tu clase Main -->
-                <mainClass>com.productos.Main</mainClass>
+                <mainClass>com.bamboosmile.dao.Main</mainClass>
             </configuration>
         </plugin>
     </plugins>

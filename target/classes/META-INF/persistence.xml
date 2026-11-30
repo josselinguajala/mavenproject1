@@ -21,6 +21,7 @@
     <!-- Aquí irán tus clases y propiedades de conexión (driver, url, user, password) -->
     <class>com.productos.entities.Producto</class>
     <properties>
+       <property name="hibernate.hbm2ddl.auto" value="update"/>
       <property name="" />
         <!-- URL de la base de datos, conconfigurando la base y el comportamiento con fechas -->
       <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://127.0.0.1:5432/postgres"/>

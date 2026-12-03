@@ -93,6 +93,8 @@ public class BamboosmileDAO {
         }
     }
     
+    
+    
    public static void main(String[] args) {
     BamboosmileDAO dao = new BamboosmileDAO();
     
@@ -104,7 +106,54 @@ public class BamboosmileDAO {
     
     // 3. Consultamos para verificar
     // ... resto de tu código
-     }
+     
+   
+   }
+   
+       // Método para procesar un pedido y descontar stock
+    public boolean procesarPedido(List<DetalleFactura> detalles, String estado, Double total) {
+        em.getTransaction().begin();
+        try {
+            // 1. Creamos la cabecera de la Factura (el pedido)
+            Factura factura = new Factura();
+            factura.setFecha(java.time.LocalDate.now()); // Fecha actual // Fecha actual
+            factura.setEstado(estado);
+            factura.setValorTotal(total);
+            
+            // NOTA: Para simplificar, asumiremos que no hay IVA ni descuento en este ejemplo
+            // Si tu entidad Factura pide más campos obligatorios (como subtotal, iva), asígnalos aquí.
+            
+            em.persist(factura); // Guardamos la factura primero
+
+            // 2. Recorremos los productos del pedido
+            for (DetalleFactura detalle : detalles) {
+                // Buscamos el producto real en la base de datos
+                Producto prodDB = em.find(Producto.class, detalle.getProducto().getId());
+                
+                // Verificamos si hay stock suficiente
+                if (prodDB.getCantidad() >= detalle.getCantidad()) {
+                    // Descontamos el stock
+                    prodDB.setCantidad(prodDB.getCantidad() - detalle.getCantidad());
+                    em.merge(prodDB); // Actualizamos el producto en la BD
+                    
+                    // Guardamos el detalle del pedido
+                    detalle.setFactura(factura); // Le asignamos la factura que creamos
+                    em.persist(detalle);
+                } else {
+                    throw new Exception("Stock insuficiente para: " + prodDB.getNombre());
+                }
+            }
+            
+            em.getTransaction().commit();
+            return true; // Todo salió bien
+        } catch (Exception e) {
+            em.getTransaction().rollback();
+            System.err.println("Error al procesar pedido: " + e.getMessage());
+            return false; // Hubo un error, no se guardó nada
+        }
+    }
+   
+   
    
     public List<Producto> buscarProductosPorNombre(String string) {
         String jpql = "SELECT p FROM Producto p WHERE LOWER(p.nombre) LIKE LOWER(:texto)";

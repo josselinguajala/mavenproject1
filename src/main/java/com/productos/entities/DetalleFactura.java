@@ -35,6 +35,14 @@ public class DetalleFactura {
     @JoinColumn(name = "producto_id", nullable = false)
     private Producto producto;
 
+        // Agrega este campo dentro de tu clase Factura
+    @Column(name = "estado", length = 20)
+    private String estado; // Ejemplo: "PENDIENTE", "PAGADO", "ENVIADO"
+
+    // Agrega su Getter y Setter
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factura_id", nullable = false)
     private Factura factura;

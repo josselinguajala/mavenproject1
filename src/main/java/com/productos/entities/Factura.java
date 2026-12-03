@@ -18,12 +18,14 @@ import java.util.List;
 @Entity
 @Table(name = "facturas")
 public class Factura {
+    
+    
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false)
-    private LocalDate fecha;
+    private java.time.LocalDate fecha;
 
     @Column(nullable = false)
     private Double subtotal15;
@@ -69,6 +71,10 @@ public class Factura {
     public void setCliente(Cliente cliente) { this.cliente = cliente; }
     public List<DetalleFactura> getDetalles() { return detalles; }
     public void setDetalles(List<DetalleFactura> detalles) { this.detalles = detalles; }
+
+    public void setEstado(String estado) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }
 /**
  * Entidad que representa un pedido (factura) de Bamboosmile.

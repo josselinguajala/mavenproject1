@@ -11,9 +11,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 
+
+    void inicializarProductos() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
 public class BamboosmileDAO {
     private final EntityManagerFactory emf;
     private final EntityManager em;
+        private Categoria catAccesorios;
+        private Categoria catHigiene;
 
     public BamboosmileDAO() {
         emf = Persistence.createEntityManagerFactory("BamboosmilePU");
@@ -22,8 +29,48 @@ public class BamboosmileDAO {
 
     public void inicializarProductos() {
         em.getTransaction().begin();
+         try {
         Long count = em.createQuery("SELECT COUNT(p) FROM Producto p", Long.class).getSingleResult();
         if (count == 0) {
+            
+            
+            // ... dentro del if (count == 0) de tu método inicializarProductos()
+
+// --- 4. Categoría de Cuidado Personal ---
+Categoria catCuidadoPersonal = new Categoria("Cuidado Personal");
+em.persist(catCuidadoPersonal);
+
+// --- 5. Productos de Cuidado Personal ---
+Producto p6 = new Producto("Desodorante Roll-On 50ml", 7.00, 40);
+p6.getCategorias().add(catCuidadoPersonal);
+
+Producto p7 = new Producto("Gel de Ducha 250ml", 6.00, 30);
+p7.getCategorias().add(catCuidadoPersonal);
+
+Producto p8 = new Producto("Limpiador de Lengua de Acero Inoxidable", 12.94, 20);
+p8.getCategorias().add(catCuidadoPersonal);
+
+// --- 6. Productos de Higiene Bucal (que también son de cuidado personal) ---
+// Puedes reutilizar la categoría 'catHigiene' que ya tenías
+Producto p9 = new Producto("Pasta Dental Natural Kids 60ml", 5.00, 45);
+p9.getCategorias().add(catHigiene); // O podrías crear una subcategoría "Infantil"
+
+Producto p10 = new Producto("Enjuague Bucal Natural 250ml", 5.97, 35);
+p10.getCategorias().add(catHigiene);
+
+Producto p11 = new Producto("Spray Bucal Natural 60ml", 4.50, 25); // Precio estimado
+p11.getCategorias().add(catHigiene);
+
+// --- Guardar todos los productos nuevos ---
+em.persist(p6);
+em.persist(p7);
+em.persist(p8);
+em.persist(p9);
+em.persist(p10);
+em.persist(p11);
+
+// ... resto de tu código (commit, etc.)
+            
             Categoria catCepillos = new Categoria("Cepillos");
             Categoria catPastas = new Categoria("Pastas");
             em.persist(catCepillos);
@@ -31,14 +78,36 @@ public class BamboosmileDAO {
 
             Producto p1 = new Producto("Refill de pasta 125 ml", 6.25, 100);
             p1.getCategorias().add(catPastas);
+            
             Producto p2 = new Producto("Cepillo de bambu 10 000 cerdas", 6.25, 100);
             p2.getCategorias().add(catCepillos);
             
+            Producto p3 = new Producto("Hilo Dental Carbón Activo", 4.50, 70);
+            p3.getCategorias().add(catAccesorios);
+
+            Producto p4 = new Producto("Refill Pasta Dental Sensitive", 6.00, 60);
+            p4.getCategorias().add(catHigiene);
+            
+            Producto p5 = new Producto("Cepillo de Bambú Infantil", 3.00, 80);
+            p5.getCategorias().add(catCepillos);
+            
             em.persist(p1);
             em.persist(p2);
+            em.persist(p3);
+            em.persist(p4);
+            em.persist(p5);
             // ... (agrega los demás productos)
+              System.out.println("✅ Catálogo inicial cargado con éxito.");
+        } else {
+            System.out.println("ℹ️ El catálogo ya tiene productos. No se insertaron datos duplicados.");
         }
         em.getTransaction().commit();
+    } catch (Exception e) {
+        em.getTransaction().rollback();
+        e.printStackTrace();
+    }
+            
+        }               
     }
 
     // --- CONSULTA 1: Filtro y Ordenamiento ---
@@ -81,7 +150,7 @@ public class BamboosmileDAO {
         
         return query.getResultList();
     }
-}
+
 /**
  *
  * @author Josselin

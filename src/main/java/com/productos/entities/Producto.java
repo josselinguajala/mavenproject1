@@ -55,7 +55,7 @@ public class Producto {
     public Producto() {}
 
     public Producto(String nombre, Double precio, Integer cantidad) {
-        this.nombre = nombre;
+        this.nombre = nombre; 
         this.precio = precio;
         this.cantidad = cantidad;
     }

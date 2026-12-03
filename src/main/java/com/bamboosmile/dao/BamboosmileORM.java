@@ -3,9 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package com.bamboosmile.dao;
-
+   
+import com.productos.entities.Producto;
+import javax.swing.table.DefaultTableModel;
 /**
- *
+ * Clase principal que representa la interfaz gráfica del sistema BambooSmile.
+ * Permite la gestión del CRUD y consultas.
  * @author Josselin
  */
 public class BamboosmileORM extends javax.swing.JFrame {
@@ -15,10 +18,43 @@ public class BamboosmileORM extends javax.swing.JFrame {
     /**
      * Creates new form BamboosmileORM
      */
+    
+// Declara tu DAO como atributo de la clase
+private final BamboosmileDAO dao; 
+
     public BamboosmileORM() {
         initComponents();
+        
+        // Inicializamos el DAO
+        dao = new BamboosmileDAO();
+        
+        // Llenamos la tabla al abrir la ventana
+        cargarTablaProductos(); 
     }
 
+// Método que consulta la BD y llena el JTable
+private void cargarTablaProductos() {
+    // 1. Obtenemos el modelo de la tabla que diseñaste
+    DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
+    
+    // 2. Limpiamos la tabla (para que no se dupliquen si se recarga)
+    modelo.setRowCount(0);
+    
+    // 3. Pedimos los productos a la base de datos (Usa tu método buscarProductosPorNombre)
+    // Si no tienes uno que traiga todos, puedes usar buscarProductosPorNombre("")
+    java.util.List<Producto> listaProductos = dao.buscarProductosPorNombre("");
+    
+    // 4. Recorremos la lista y agregamos cada producto como una fila
+    for (Producto p : listaProductos) {
+        Object[] fila = new Object[4]; // 4 columnas (ID, Nombre, Precio, Cantidad)
+        fila[0] = p.getId();
+        fila[1] = p.getNombre();
+        fila[2] = p.getPrecio();
+        fila[3] = p.getCantidad(); // O como se llame el atributo de stock
+        
+        modelo.addRow(fila);
+    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -28,21 +64,172 @@ public class BamboosmileORM extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jTabbedPane1 = new javax.swing.JTabbedPane();
+        jPanel1 = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tablaProductos = new javax.swing.JTable();
+        jButton1 = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jPanel3 = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        jTable3 = new javax.swing.JTable();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jTabbedPane1.setName("jtabbedpane1"); // NOI18N
+
+        jPanel1.setName("Productos (CRUD)"); // NOI18N
+
+        tablaProductos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "ID", "Nombre", "Precio", "Cantidad"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Long.class, java.lang.String.class, java.lang.Double.class, java.lang.Integer.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        tablaProductos.setName("tablaProductos"); // NOI18N
+        jScrollPane2.setViewportView(tablaProductos);
+
+        jButton1.setText("Refrescar");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(25, 25, 25)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(197, 197, 197)
+                        .addComponent(jButton1)))
+                .addContainerGap(298, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 321, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 46, Short.MAX_VALUE)
+                .addComponent(jButton1)
+                .addGap(43, 43, 43))
+        );
+
+        jTabbedPane1.addTab("Productos (CRUD)", jPanel1);
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {"Milo Chavez", "milocha@gmail.com", "0998743125", "vicentina y robles"},
+                {"Juan Benitez", "juanbei123@gmail.com", "0998987367", "eugenio espejo y guayaquil"},
+                {"Enrique Quiñonez", "enriquequiño32@gmail.com", "0965334237", "6 de diciembre y cuña  "},
+                {"Jose Ordoñez", "ordonezjose77@outlook.com", "0934234555", "av amazonas y maria"},
+                {"Manuela Ortiz", "ortizuiomanuela@gmail.com", "0976729347", "jose camaño y luis guerrero"},
+                {"Kenia Adanez", "keniaadanez2002@gmail.com", "0967632231", "Lira Ñan y quitumbe"},
+                {"Andrea Chuquimarca", "andreamelissa@hotmail.com", "0976265362", "mexico y santa prisca"},
+                {"Isabella Guaman", "guamanguaman@outlook.com", "0952334458", "jose flores y oe 16b"},
+                {"Anna Leal", "lealana98@gmail.com", "0982648163", "manuela espejo y chavez"},
+                {"Micaela Robles", "mikarobles@outlook.com", "0965233287", "juliana y jose baca"},
+                {"Ericka Rodriguez", "erickarodri@hotmail.com", "0967374483", "ecuatoriana y jacome velez"},
+                {"Carlos Caballero", "caballerocarlos111@hotmail.com", "0966232988", null}
+            },
+            new String [] {
+                "Nombres:", "Email:", "Tlf celular:", "Dirección:"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 663, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(27, 27, 27)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 286, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(126, Short.MAX_VALUE))
+        );
+
+        jTabbedPane1.addTab("Clientes", jPanel2);
+
+        jTable3.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane3.setViewportView(jTable3);
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(85, 85, 85)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(138, Short.MAX_VALUE))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        jTabbedPane1.addTab("Movimientos y Transferencias", jPanel3);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jTabbedPane1)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jTabbedPane1)
+                .addContainerGap())
         );
+
+        jTabbedPane1.getAccessibleContext().setAccessibleName("jtabbedpane1");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+      cargarTablaProductos();  // TODO add your handling code here:
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +257,16 @@ public class BamboosmileORM extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTable jTable3;
+    private javax.swing.JTable tablaProductos;
     // End of variables declaration//GEN-END:variables
 }

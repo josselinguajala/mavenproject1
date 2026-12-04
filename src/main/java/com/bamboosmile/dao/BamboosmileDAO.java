@@ -99,7 +99,7 @@ public class BamboosmileDAO {
     BamboosmileDAO dao = new BamboosmileDAO();
     
     // 1. Forzamos la limpieza de la base de datos
-  
+     dao.limpiarBaseDeDatos(); 
     
     // 2. Ahora sí, como está vacía, insertará los 12 productos
     dao.inicializarProductos();
@@ -107,7 +107,8 @@ public class BamboosmileDAO {
     // 3. Consultamos para verificar
     // ... resto de tu código
      
-   
+     dao.cerrar();
+        System.out.println("Proceso terminado.");
    }
    
        // Método para procesar un pedido y descontar stock
@@ -167,7 +168,24 @@ public class BamboosmileDAO {
         if (emf != null) emf.close();
     }
 
-    
+    private void limpiarBaseDeDatos() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+      // Consulta JPQL con Filtrado, Ordenamiento y Paginación para Clientes
+    public List<Cliente> obtenerClientesPaginados(String filtroNombre, int pagina, int tamanoPagina) {
+        // 1. Filtrado (LIKE) y Ordenamiento (ORDER BY)
+        String jpql = "SELECT c FROM Cliente c WHERE LOWER(c.nombre) LIKE LOWER(:filtro) ORDER BY c.nombre ASC";
+        
+        TypedQuery<Cliente> query = em.createQuery(jpql, Cliente.class);
+        query.setParameter("filtro", "%" + filtroNombre + "%");
+        
+        // 2. Paginación
+        query.setFirstResult((pagina - 1) * tamanoPagina);
+        query.setMaxResults(tamanoPagina);
+        
+        return query.getResultList();
+    }  
 
     
 }

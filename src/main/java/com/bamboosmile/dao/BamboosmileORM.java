@@ -4,71 +4,73 @@
  */
 package com.bamboosmile.dao;
 
-import com.productos.entities.Factura;
+import com.productos.entities.Cliente;
 import com.productos.entities.DetalleFactura;
 import com.productos.entities.Producto;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
+
+   
+   
 /**
  * Clase principal que representa la interfaz gráfica del sistema BambooSmile.
  * Permite la gestión del CRUD y consultas.
  * @author Josselin
- */
-public class BamboosmileORM extends javax.swing.JFrame {
-      private BamboosmileDAO dao;
-    // Agrega esta lista para guardar temporalmente los productos del pedido
-    private java.util.List<com.productos.entities.DetalleFactura> carrito = new java.util.ArrayList<>();
-    
+ */ 
+   public class BamboosmileORM extends javax.swing.JFrame {
+    // 1. Declaramos el DAO sin 'final' porque se inicializa en el constructor
+     private int paginaActualClientes = 3;
+    private final int TAMANO_PAGINA_CLIENTES = 4; // 4 en 4 como pediste
+    private final BamboosmileDAO dao;
+    // 2. La lista del carrito
+    private final java.util.List<DetalleFactura> carrito = new java.util.ArrayList<>();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(BamboosmileORM.class.getName());
-
-    
-    private final List<DetalleFactura> carrito = new java.util.ArrayList<>();
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new BamboosmileORM().setVisible(true));
-    
-    /**
-     * Creates new form BamboosmileORM
-     */
-    
-// Declara tu DAO como atributo de la clase
-private final BamboosmileDAO dao; 
-
+   private final EntityManager em;
+   
     public BamboosmileORM() {
         initComponents();
-        
-        // Inicializamos el DAO
         dao = new BamboosmileDAO();
-        
-        // Llenamos la tabla al abrir la ventana
         cargarTablaProductos();
+        llenarComboProductos(); 
         
-        
-        
+        cargartablaClientes();
+         this.em = null;
     }
 
-// Método que consulta la BD y llena el JTable
-private void cargarTablaProductos() {
-    // 1. Obtenemos el modelo de la tabla que diseñaste
-    DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
-    
-    // 2. Limpiamos la tabla (para que no se dupliquen si se recarga)
-    modelo.setRowCount(0);
-    
-    // 3. Pedimos los productos a la base de datos (Usa tu método buscarProductosPorNombre)
-    // Si no tienes uno que traiga todos, puedes usar buscarProductosPorNombre("")
-    java.util.List<Producto> listaProductos = dao.buscarProductosPorNombre("");
-    
-    // 4. Recorremos la lista y agregamos cada producto como una fila
-    for (Producto p : listaProductos) {
-        Object[] fila = new Object[4]; // 4 columnas (ID, Nombre, Precio, Cantidad)
-        fila[0] = p.getId();
-        fila[1] = p.getNombre();
-        fila[2] = p.getPrecio();
-        fila[3] = p.getCantidad(); // O como se llame el atributo de stock
-        
-        modelo.addRow(fila);
+ private void cargartablaProductos() {
+     DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
+        modelo.setRowCount(0);
+        java.util.List<Producto> listaProductos = dao.buscarProductosPorNombre("");
+        for (Producto p : listaProductos) {
+            modelo.addRow(new Object[]{p.getId(), p.getNombre(), p.getPrecio(), p.getCantidad()});
+     }
     }
-}
+ 
+     private void cargartablaClientes() {
+        DefaultTableModel modelo = (DefaultTableModel) tablaClientes.getModel();
+        modelo.setRowCount(0); // Limpiamos la tabla
+        
+        String filtro = txtBuscarCliente.getText(); // Lo que el usuario escribió
+        java.util.List<Cliente> lista = dao.obtenerClientesPaginados(filtro, paginaActualClientes, TAMANO_PAGINA_CLIENTES);
+        
+        for (Cliente c : lista) {
+            modelo.addRow(new Object[]{c.getNombre(), c.getCorreo(), c.getTelefono(), c.getDireccion()});
+        }
+        
+        lblPaginaCli.setText("Página " + paginaActualClientes);
+    }
+ 
+ 
+    
+     private void llenarComboProductos() {
+        cbProductos.removeAllItems();
+        java.util.List<Producto> lista = dao.buscarProductosPorNombre("");
+        for (Producto p : lista) {
+            cbProductos.addItem(p.getNombre()); // Agregamos el nombre
+        }
+      }  
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -85,16 +87,22 @@ private void cargarTablaProductos() {
         jButton1 = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tablaClientes = new javax.swing.JTable();
+        txtBuscarCliente = new javax.swing.JTextField();
+        btnBuscarCliente = new javax.swing.JButton();
+        btnAnteriorCli = new javax.swing.JButton();
+        btnSiguienteCli = new javax.swing.JButton();
+        lblPaginaCli = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jScrollPane3 = new javax.swing.JScrollPane();
-        jTable3 = new javax.swing.JTable();
+        tablaCarrito = new javax.swing.JTable();
         cbProductos = new javax.swing.JComboBox<>();
         txtCantidad = new javax.swing.JSpinner();
         btnAgregar = new javax.swing.JButton();
         cbEstado = new javax.swing.JComboBox<>();
         lblTotal = new javax.swing.JLabel();
         btnProcesarPedido = new javax.swing.JButton();
+        jTabbedPane2 = new javax.swing.JTabbedPane();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -139,7 +147,7 @@ private void cargarTablaProductos() {
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(197, 197, 197)
                         .addComponent(jButton1)))
-                .addContainerGap(320, Short.MAX_VALUE))
+                .addContainerGap(403, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -153,7 +161,7 @@ private void cargarTablaProductos() {
 
         jTabbedPane1.addTab("Productos (CRUD)", jPanel1);
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tablaClientes.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {"Milo Chavez", "milocha@gmail.com", "0998743125", "vicentina y robles"},
                 {"Juan Benitez", "juanbei123@gmail.com", "0998987367", "eugenio espejo y guayaquil"},
@@ -172,28 +180,64 @@ private void cargarTablaProductos() {
                 "Nombres:", "Email:", "Tlf celular:", "Dirección:"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tablaClientes);
+
+        txtBuscarCliente.setText("Buscar por nombre");
+        txtBuscarCliente.addActionListener(this::txtBuscarClienteActionPerformed);
+
+        btnBuscarCliente.setText("Aceptar");
+
+        btnAnteriorCli.setText("Anterior");
+        btnAnteriorCli.addActionListener(this::btnAnteriorCliActionPerformed);
+
+        btnSiguienteCli.setText("Siguiente");
+
+        lblPaginaCli.setText("Pàgina 1");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 685, Short.MAX_VALUE)
-                .addContainerGap())
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnAnteriorCli)
+                .addGap(18, 18, 18)
+                .addComponent(lblPaginaCli, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnSiguienteCli)
+                .addGap(27, 27, 27))
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(40, 40, 40)
+                        .addComponent(txtBuscarCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnBuscarCliente))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 685, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(89, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGap(27, 27, 27)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 286, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(126, Short.MAX_VALUE))
+                .addGap(28, 28, 28)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtBuscarCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBuscarCliente))
+                .addGap(30, 30, 30)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPaginaCli)
+                    .addComponent(btnAnteriorCli)
+                    .addComponent(btnSiguienteCli))
+                .addContainerGap(22, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Clientes", jPanel2);
 
-        jTable3.setModel(new javax.swing.table.DefaultTableModel(
+        tablaCarrito.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -204,11 +248,12 @@ private void cargarTablaProductos() {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane3.setViewportView(jTable3);
+        jScrollPane3.setViewportView(tablaCarrito);
 
         cbProductos.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         btnAgregar.setText("Agregar");
+        btnAgregar.addActionListener(this::btnAgregarActionPerformed);
 
         cbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
@@ -223,56 +268,51 @@ private void cargarTablaProductos() {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(221, 221, 221)
-                        .addComponent(btnProcesarPedido))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGap(26, 26, 26)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(jPanel3Layout.createSequentialGroup()
-                                        .addComponent(btnAgregar)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                                        .addGap(0, 25, Short.MAX_VALUE)
-                                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(lblTotal)
-                                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addGroup(jPanel3Layout.createSequentialGroup()
-                                                    .addGap(16, 16, 16)
-                                                    .addComponent(cbProductos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                                .addComponent(txtCantidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                        .addGap(22, 22, 22)))
-                                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 337, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(cbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(0, 0, Short.MAX_VALUE)))))
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(cbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(txtCantidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnAgregar)
+                                .addComponent(cbProductos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 145, Short.MAX_VALUE)
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 337, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(81, 81, 81)
+                        .addComponent(lblTotal)
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addGap(199, 199, 199))
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(54, 54, 54)
+                .addComponent(btnProcesarPedido)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 25, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 29, Short.MAX_VALUE))
                     .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(cbProductos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(txtCantidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(34, 34, 34)
+                        .addGap(38, 38, 38)
                         .addComponent(btnAgregar)
-                        .addGap(94, 94, 94)))
-                .addComponent(cbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnProcesarPedido)
-                    .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(79, 79, 79))
+                        .addGap(29, 29, 29)
+                        .addComponent(cbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(47, 47, 47)))
+                .addComponent(btnProcesarPedido)
+                .addGap(44, 44, 44)
+                .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(36, 36, 36))
         );
 
         jTabbedPane1.addTab("Movimientos y Transferencias", jPanel3);
+        jTabbedPane1.addTab("", jTabbedPane2);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -300,33 +340,39 @@ private void cargarTablaProductos() {
 // (Pon esto dentro de tu constructor, después de initComponents)
 
 
-// 2. BOTÓN AGREGAR AL CARRITO
-private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {                                           
-    Producto p = (Producto) cbProductos.getSelectedItem();
-    int cant = Integer.parseInt(txtCantidad.getText());
+            // Método que consulta la BD y llena el JTable
+private void cargarTablaProductos() {
+    // 1. Obtenemos el modelo de la tabla que diseñaste
+    DefaultTableModel modelo = (DefaultTableModel) tablaProductos.getModel();
     
-    if (p != null && cant > 0 && p.getCantidad() >= cant) {
-        // Creamos el detalle
-        DetalleFactura det = new DetalleFactura();
-        det.setProducto(p);
-        det.setCantidad(cant);
+    // 2. Limpiamos la tabla (para que no se dupliquen si se recarga)
+    modelo.setRowCount(0);
+    
+    // 3. Pedimos los productos a la base de datos (Usa tu método buscarProductosPorNombre)
+    // Si no tienes uno que traiga todos, puedes usar buscarProductosPorNombre("")
+    java.util.List<Producto> listaProductos = dao.buscarProductosPorNombre("");
+    
+    // 4. Recorremos la lista y agregamos cada producto como una fila
+    for (Producto p : listaProductos) {
+            cbProductos.addItem(p.getNombre()); // Agregamos el nombre
+        }
         
-        // Lo guardamos en la lista temporal
-        carrito.add(det);
+        // Llenar el combo de estados manualmente
+        cbEstado.removeAllItems();
+        cbEstado.addItem("PENDIENTE");
+        cbEstado.addItem("PAGADO");
+        cbEstado.addItem("ENVIADO");
+    }           
+
+    public List<Cliente> obtenerClientesPaginados(String filtroNombre, int pagina, int tamanoPagina) {
+        String jpql = "SELECT c FROM Cliente c WHERE LOWER(c.nombre) LIKE LOWER(:filtro) ORDER BY c.nombre ASC";
         
-        // Actualizamos la tabla visual del carrito
-        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) tablaCarrito.getModel();
-        modelo.addRow(new Object[]{p.getNombre(), cant, (p.getPrecio() * cant)});
-        
-        // Actualizamos el total
-        double totalActual = Double.parseDouble(lblTotal.getText().replace("$", ""));
-        totalActual += (p.getPrecio() * cant);
-        lblTotal.setText("$" + totalActual);
-        
-    } else {
-        javax.swing.JOptionPane.showMessageDialog(this, "No hay stock suficiente o datos incorrectos.");
+        TypedQuery<Cliente> query = em.createQuery(jpql, Cliente.class);
+        query.setParameter("filtro", "%" + filtroNombre + "%");
+        query.setFirstResult((pagina - 1) * tamanoPagina);
+        query.setMaxResults(tamanoPagina);
+        return query.getResultList();
     }
-}                                          
 
 // 3. BOTÓN PROCESAR PEDIDO
     private void btnProcesarPedidoActionPerformed(java.awt.event.ActionEvent evt) {                                                    
@@ -336,8 +382,9 @@ private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {
     }
     
     String estado = cbEstado.getSelectedItem().toString();
-    double total = Double.parseDouble(lblTotal.getText().replace("$", ""));
+    String textoTotal = lblTotal.getText().replace("Total a pagar: ", "").replace("$", "");
     
+    double total = Double.parseDouble(textoTotal);
     // Llamamos al DAO
     boolean exito = dao.procesarPedido(carrito, estado, total);
     
@@ -346,18 +393,94 @@ private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {
         carrito.clear(); // Vaciamos el carrito
         ((javax.swing.table.DefaultTableModel) tablaCarrito.getModel()).setRowCount(0); // Limpiamos tabla
         lblTotal.setText("$0.00");
-        cargarTablaProductos(); // Refrescamos la tabla de la pestaña de productos para ver el nuevo stock
+        cargartablaProductos(); // Refrescamos la tabla de la pestaña de productos para ver el nuevo stock
     } else {
         javax.swing.JOptionPane.showMessageDialog(this, "Error al procesar el pedido. Revisa la consola.");
     }
 } 
     
-    
+    private void btnSiguienteCliActionPerformed(java.awt.event.ActionEvent evt) {                                                  
+    paginaActualClientes++;
+    cargartablaClientes();
+} 
     
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-      cargarTablaProductos();  // TODO add your handling code here:
+      cargartablaProductos();  // TODO add your handling code here:
     }//GEN-LAST:event_jButton1ActionPerformed
 
+    private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarActionPerformed
+          // 1. Obtener producto seleccionado
+    String nombreProducto = (String) cbProductos.getSelectedItem();
+    if (nombreProducto == null) return;
+
+    Producto p = null;
+    for (Producto prod : dao.buscarProductosPorNombre(nombreProducto)) {
+        if (prod.getNombre().equals(nombreProducto)) {
+            p = prod;
+            break;
+        }
+    }
+
+    // 2. Obtener cantidad del JSpinner
+    int cant = (Integer) txtCantidad.getValue();
+
+    // 3. Verificar stock y agregar
+    if (p != null && cant > 0 && p.getCantidad() >= cant) {
+        DetalleFactura det = new DetalleFactura();
+        det.setProducto(p);
+        det.setCantidad(cant);
+        carrito.add(det);
+        
+        // 4. Actualizar tabla del carrito (asegúrate de que se llame tablaCarrito)
+        DefaultTableModel modeloCarrito = (DefaultTableModel) tablaCarrito.getModel();
+        modeloCarrito.addRow(new Object[]{p.getNombre(), cant, (p.getPrecio() * cant)});
+        
+        // 5. ACTUALIZAR EL TOTAL (Aquí está la magia)
+        double totalActual = 0.0;
+        // Leemos el texto actual del label, quitando la palabra y el símbolo $
+        String textoTotal = lblTotal.getText().replace("Total a pagar: ", "").replace("$", "").trim();
+        
+        if (!textoTotal.isEmpty()) {
+            try {
+                totalActual = Double.parseDouble(textoTotal);
+            } catch (NumberFormatException e) {
+                totalActual = 0.0; // Por si acaso hay un error de formato
+            }
+        }
+        
+        // Sumamos el nuevo subtotal
+        totalActual += (p.getPrecio() * cant);
+        
+        // Mostramos el total en el label
+        lblTotal.setText("Total a pagar: $" + totalActual);
+        
+    } else {
+        javax.swing.JOptionPane.showMessageDialog(this, "No hay stock suficiente o los datos son incorrectos.");
+    }
+ 
+    
+    }//GEN-LAST:event_btnAgregarActionPerformed
+
+    private void txtBuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarClienteActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtBuscarClienteActionPerformed
+
+    private void btnAnteriorCliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnteriorCliActionPerformed
+                                                    
+    if (paginaActualClientes > 1) {
+        paginaActualClientes--;
+        cargartablaClientes();
+    } else {
+        javax.swing.JOptionPane.showMessageDialog(this, "Ya estás en la primera página.");
+    }
+ // TODO add your handling code here:
+    }//GEN-LAST:event_btnAnteriorCliActionPerformed
+    
+    private void btnBuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {                                                 
+    paginaActualClientes = 1;
+    // Al buscar, volvemos a la página 1
+    cargartablaClientes();
+    } 
     /**
      * @param args the command line arguments
      */
@@ -367,6 +490,8 @@ private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
+        
+         
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -378,12 +503,16 @@ private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {
             logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
-
+        java.awt.EventQueue.invokeLater(() -> new BamboosmileORM().setVisible(true));
+    
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAgregar;
+    private javax.swing.JButton btnAnteriorCli;
+    private javax.swing.JButton btnBuscarCliente;
     private javax.swing.JButton btnProcesarPedido;
+    private javax.swing.JButton btnSiguienteCli;
     private javax.swing.JComboBox<String> cbEstado;
     private javax.swing.JComboBox<String> cbProductos;
     private javax.swing.JButton jButton1;
@@ -394,10 +523,13 @@ private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTable jTable3;
+    private javax.swing.JTabbedPane jTabbedPane2;
+    private javax.swing.JLabel lblPaginaCli;
     private javax.swing.JLabel lblTotal;
+    private javax.swing.JTable tablaCarrito;
+    private javax.swing.JTable tablaClientes;
     private javax.swing.JTable tablaProductos;
+    private javax.swing.JTextField txtBuscarCliente;
     private javax.swing.JSpinner txtCantidad;
     // End of variables declaration//GEN-END:variables
 }

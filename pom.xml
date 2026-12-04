@@ -105,6 +105,18 @@
             <version>1.2.2.1-jre17</version>
             <type>jar</type>
         </dependency>
+        <dependency>
+            <groupId>com.voodoodyne.gwizard</groupId>
+            <artifactId>gwizard-hibernate</artifactId>
+            <version>0.4</version>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>org.webpieces</groupId>
+            <artifactId>hibernate-plugin</artifactId>
+            <version>1.9.95</version>
+            <type>jar</type>
+        </dependency>
     </dependencies>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
